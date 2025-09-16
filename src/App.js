@@ -1,48 +1,21 @@
 // CURRENCY CONVERTER
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useCurrencyConverter } from "./convert-corrency";
 
 export default function App() {
-  const [amount, setAmount] = useState("");
-  const [fromCurrency, setFromCurrency] = useState("USD");
-  const [toCurrency, setToCurrency] = useState("EUR");
-  const [converted, setConverted] = useState("");
-  const [error, setError] = useState("");
   const inputFocus = useRef(null);
 
-  useEffect(
-    function () {
-      async function currencyConverter() {
-        if (!amount || isNaN(amount) || amount <= 0) {
-          setAmount("");
-          return;
-        }
-
-        try {
-          const res = await fetch(
-            `https://api.frankfurter.app/latest?amount=${Number(
-              amount
-            )}&from=${fromCurrency}&to=${toCurrency}`
-          );
-
-          const data = await res.json();
-
-          if (!res.ok) {
-            throw new Error("something goes wrong!" + res.status);
-          }
-
-          setConverted(data.rates[toCurrency]);
-          console.log(data);
-        } catch (error) {
-          console.error(error.message);
-          setError(error.message);
-        }
-      }
-
-      currencyConverter();
-    },
-    [amount, fromCurrency, toCurrency]
-  );
+  const {
+    amount,
+    fromCurrency,
+    toCurrency,
+    converted,
+    error,
+    setAmount,
+    setFromCurrency,
+    setToCurrency,
+  } = useCurrencyConverter();
 
   useEffect(function () {
     inputFocus.current.focus();
@@ -79,7 +52,11 @@ export default function App() {
         <option>JPY</option>
       </select>
 
-      {error ? <Error error={error} /> : <ShowResult converted={converted} />}
+      {error ? (
+        <Error error={error} />
+      ) : (
+        <ShowResult converted={converted} amount={amount} />
+      )}
     </div>
   );
 }
@@ -91,8 +68,8 @@ function Header() {
 }
 
 // SHOW RESULT
-function ShowResult({ converted }) {
-  return <p className="result">{converted}</p>;
+function ShowResult({ converted, amount }) {
+  return <p className="result">{!amount ? " " : converted}</p>;
 }
 
 // ERROR MESSAGE
